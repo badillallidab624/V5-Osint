@@ -8,7 +8,7 @@ V5 is an evidence-first investigative research platform designed around immutabl
 
 The platform treats evidence as the authoritative source of truth. Analysis, classifications, reports, and AI-generated outputs are derivative artifacts that must remain linked to preserved evidence.
 
-This project was recovered from an archived workspace and is being preserved, documented, and evaluated as a foundational predecessor to later research and intelligence-analysis systems.
+
 
 ---
 
@@ -91,7 +91,7 @@ Unknowns remain visible until evidence resolves them.
 
 ## Project Status
 
-This repository contains a recovered implementation of the V5 architecture including:
+This repository contains a recovered implementation of the 5 version architecture including:
 
 - Versioned schemas
 - Evidence repository
@@ -284,7 +284,6 @@ Nothing is rewritten.
 
 ## Recovery Notes
 
-This repository was recovered from archival storage after originally being believed lost.
 
 The current effort focuses on:
 
