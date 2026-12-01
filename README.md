@@ -1,8 +1,7 @@
 # V5-Osint
 evidence first data collector
 # V5 Evidence-First Research Platform
-
-## Overview
+ what would you say is enough for A.I.to be considered safe to use in complex investigations?               ## Overview
 
 V5 is an evidence-first investigative research platform designed around immutable records, provenance tracking, append-only analysis, auditability, reproducibility, and explicit handling of unknowns.
 
