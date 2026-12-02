@@ -4,7 +4,7 @@
 |---|---|
 | Prepared | 2026-12-02 |
 | Workspace branch | `ch33zyw33nerznocrackerz-v5-osint-functionality-audit` |
-| Worktree state | Changes are uncommitted; review the working tree before committing or transferring work. |
+| Worktree state | The implementation/documentation baseline is committed at `6a98471`; the repository-preservation documents in this worktree are uncommitted and should be reviewed before committing or transferring work. |
 
 ## Current status
 
@@ -34,6 +34,9 @@ these fields without owner-provided details and review.
 - Certification checklist, report template, and SearXNG Candidate report.
 - Phase 5 preparation package, readiness review, endpoint authorization
   nomination, deployment plan, and deployment procedure.
+- Evidence-based repository preservation package: architecture, tool/provider
+  catalogs, memory and testing audits, migration history, repository report,
+  and project knowledge base.
 
 ## Key documentation
 
@@ -45,6 +48,14 @@ these fields without owner-provided details and review.
 - `ENDPOINT_AUTHORIZATION_RECORD.md`
 - `SEARXNG_VALIDATION_DEPLOYMENT_PLAN.md`
 - `SEARXNG_DEPLOYMENT_PROCEDURE.md`
+- `docs/history/MIGRATION_HISTORY.md`
+- `docs/architecture/SYSTEM_OVERVIEW.md`
+- `docs/reference/TOOL_CATALOG.md`
+- `docs/reference/PROVIDERS.md`
+- `docs/memory/MEMORY_ARCHITECTURE.md`
+- `docs/testing/TEST_AUDIT.md`
+- `REPOSITORY_STATE_REPORT.md`
+- `PROJECT_KNOWLEDGE_BASE.md`
 
 The documents distinguish certification Phase 5 (Traceability and
 Provenance) from the separate Live Validation Gate. The gate and all
