@@ -19,6 +19,8 @@ def create_analytical_product(
 ) -> str:
     if product_type not in {"RiskAssessment", "BehavioralAnalysis", "FinancialAnalysis", "OSINTAnalysis"}:
         raise ValueError(f"Unsupported analytical product: {product_type}")
+    if not evidence_ids:
+        raise ValueError("At least one evidence ID is required")
 
     missing = [evidence_id for evidence_id in evidence_ids if evidence_id not in repository.evidence]
     if missing:

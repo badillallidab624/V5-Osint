@@ -312,6 +312,20 @@ repository.retire_record(record_id="EV-000014", reason="Superseded by authentica
 
 The underlying record remains retrievable and auditable.
 
+## Offline Investigation CLI
+
+From Command Prompt in the repository directory, run:
+
+```text
+v5 investigate "example target" --provider mock --limit 25
+```
+
+From PowerShell, invoke the local launcher as `.\v5.cmd investigate "example target" --provider mock --limit 25`.
+
+The CLI currently registers only the deterministic `mock` search provider and
+uses fixture fetching and analysis, so this workflow makes no live network or
+LM Studio calls. Use `--storage <path>` to select the repository directory.
+
 ## Preferred Storage Model
 
 Use an event-sourced repository. Events are the source of truth:

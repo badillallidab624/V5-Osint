@@ -15,6 +15,8 @@ def analyze_evidence(
     instruction: str,
     analyst: str = "AN-001",
 ) -> str:
+    if not evidence_ids:
+        raise ValueError("At least one evidence ID is required")
     missing = [evidence_id for evidence_id in evidence_ids if evidence_id not in repository.evidence]
     if missing:
         raise ValueError(f"Unknown evidence IDs: {', '.join(missing)}")

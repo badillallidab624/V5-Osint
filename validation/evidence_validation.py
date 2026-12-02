@@ -8,6 +8,9 @@ and schema-compatible.
 from __future__ import annotations
 
 from repository.api import Repository
+from schema.evidence_v1 import EVIDENCE_V1
+from schema.finding_v1 import FINDING_V1
+from schema import missing_required_fields
 
 
 class EvidenceValidation:
@@ -21,19 +24,24 @@ class EvidenceValidation:
 
         errors: list[str] = []
         record = self.repository.get_evidence(evidence_id)
-        if not record["source_url"]:
+        missing_fields = missing_required_fields(record, EVIDENCE_V1)
+        if missing_fields:
+            errors.append(f"Required schema fields missing: {', '.join(missing_fields)}")
+        if not record.get("source_url"):
             errors.append("Source URL missing")
-        if not record["source_type"]:
+        if not record.get("source_type"):
             errors.append("Source type missing")
-        if not record["collector"]:
+        if not record.get("collector"):
             errors.append("Collector missing")
-        if not record["collected_at"]:
+        if not record.get("collected_at"):
             errors.append("Collection timestamp missing")
-        if not record["hash"]:
+        if not record.get("hash"):
             errors.append("Hash missing")
-        if not self.repository.verify_evidence(evidence_id):
+        if not isinstance(record.get("content"), str):
+            errors.append("Evidence content missing or invalid")
+        elif record.get("hash") and not self.repository.verify_evidence(evidence_id):
             errors.append("SHA-256 hash mismatch")
-        if record["schema_version"] != "v5/evidence/1":
+        if record.get("schema_version") != EVIDENCE_V1["schema_version"]:
             errors.append("Unsupported evidence schema")
 
         return {
@@ -48,14 +56,21 @@ class EvidenceValidation:
 
         errors: list[str] = []
         finding = self.repository.get_finding(finding_id)
-        if not finding["claim"]:
+        missing_fields = missing_required_fields(finding, FINDING_V1)
+        if missing_fields:
+            errors.append(f"Required schema fields missing: {', '.join(missing_fields)}")
+        if not finding.get("claim"):
             errors.append("Claim missing")
-        if not finding["evidence_ids"]:
+        evidence_ids = finding.get("evidence_ids")
+        if not isinstance(evidence_ids, list):
+            errors.append("Evidence citations must be a list")
+            evidence_ids = []
+        if not evidence_ids:
             errors.append("No evidence citations")
-        for evidence_id in finding["evidence_ids"]:
+        for evidence_id in evidence_ids:
             if evidence_id not in self.repository.evidence:
                 errors.append(f"Cited evidence does not exist: {evidence_id}")
-        if finding["schema_version"] != "v5/finding/1":
+        if finding.get("schema_version") != FINDING_V1["schema_version"]:
             errors.append("Unsupported finding schema")
 
         return {

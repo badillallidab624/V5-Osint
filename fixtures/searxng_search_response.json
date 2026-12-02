@@ -1,0 +1,27 @@
+{
+  "query": "synthetic fixture query",
+  "number_of_results": 2,
+  "results": [
+    {
+      "url": "https://example.test/records/alpha",
+      "title": "  Alpha   Fixture  ",
+      "content": "A   recorded\nfixture summary.",
+      "engines": ["fixture-engine", "secondary-fixture"],
+      "category": "general",
+      "publishedDate": "2025-03-10T12:00:00+00:00",
+      "score": 1.75,
+      "metadata": {
+        "language": "en",
+        "fixture": true,
+        "positions": [1, 3]
+      }
+    },
+    {
+      "url": "https://example.test/records/beta",
+      "title": "Beta Fixture",
+      "content": "A second recorded fixture.",
+      "engines": ["fixture-engine"],
+      "score": 0.5
+    }
+  ]
+}

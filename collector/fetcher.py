@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import base64
 import hashlib
 import urllib.request
@@ -20,7 +19,7 @@ class _TextExtractor(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if data.strip():
-            self._parts.append(html.unescape(data))
+            self._parts.append(data)
 
     def text(self) -> str:
         return "\n".join(self._parts)

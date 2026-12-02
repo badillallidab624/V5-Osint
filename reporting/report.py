@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 from repository.api import Repository
 from analysis.timeline import build_timeline
 from analysis.network import build_network
 
 
-def evidence_report(repository: Repository) -> dict:
+def evidence_report(repository: Repository, record_id: str = "REPORT") -> dict:
     findings: list[dict] = []
     for finding_id, finding in repository.findings.items():
         findings.append(
@@ -37,7 +39,7 @@ def evidence_report(repository: Repository) -> dict:
 
     repository.record_event(
         "REPORT_GENERATED",
-        "REPORT",
+        record_id,
         {
             "finding_count": len(findings),
             "unknown_count": len(unknowns),
@@ -46,6 +48,10 @@ def evidence_report(repository: Repository) -> dict:
     )
     return {
         "repository_version": "v5",
+        "evidence": [
+            repository.get_evidence(evidence_id)
+            for evidence_id in repository.evidence
+        ],
         "target_manifests": [
             repository.get_target_manifest(manifest_id)
             for manifest_id in repository.manifests
@@ -54,6 +60,16 @@ def evidence_report(repository: Repository) -> dict:
             event
             for record_id in repository.collection_events
             for event in repository.get_collection_events(record_id)
+        ],
+        "annotations": [
+            deepcopy(annotation)
+            for annotations in repository.annotations.values()
+            for annotation in annotations
+        ],
+        "verifications": [
+            deepcopy(verification)
+            for verifications in repository.verifications.values()
+            for verification in verifications
         ],
         "findings": findings,
         "unknowns": unknowns,

@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any, Iterable
 from uuid import uuid4
 
+from schema import validate_versioned_record
+
 
 CLASSIFICATIONS = {
     "SUPPORTED",
@@ -68,8 +70,10 @@ class Repository:
         return events
 
     def _append_event(self, event_type: str, record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        validate_versioned_record(payload)
         immutable_payload = deepcopy(payload)
         previous_hash = self.events[-1].get("event_hash") if self.events else "0" * 64
+        event_id = uuid4().hex
         unsigned = {
             "event": event_type,
             "record_id": record_id,
@@ -78,12 +82,19 @@ class Repository:
             "payload": immutable_payload,
             "previous_hash": previous_hash,
         }
+        hash_version = 2
+        signed = {
+            "event_id": event_id,
+            "event_hash_version": hash_version,
+            **unsigned,
+        }
         event_hash = hashlib.sha256(
-            json.dumps(unsigned, sort_keys=True, ensure_ascii=False).encode("utf-8")
+            json.dumps(signed, sort_keys=True, ensure_ascii=False).encode("utf-8")
         ).hexdigest()
         event = {
-            "event_id": uuid4().hex,
+            "event_id": event_id,
             **unsigned,
+            "event_hash_version": hash_version,
             "event_hash": event_hash,
         }
         with self.event_path.open("a", encoding="utf-8") as handle:
@@ -204,7 +215,7 @@ class Repository:
         for event in self.events:
             if event.get("previous_hash") != previous_hash:
                 return False
-            unsigned = {
+            unsigned: dict[str, Any] = {
                 "event": event["event"],
                 "record_id": event["record_id"],
                 "repository_version": event["repository_version"],
@@ -212,6 +223,17 @@ class Repository:
                 "payload": event["payload"],
                 "previous_hash": event["previous_hash"],
             }
+            hash_version = event.get("event_hash_version", 1)
+            if hash_version == 2:
+                if "event_id" not in event:
+                    return False
+                unsigned = {
+                    "event_id": event["event_id"],
+                    "event_hash_version": hash_version,
+                    **unsigned,
+                }
+            elif hash_version != 1:
+                return False
             actual_hash = hashlib.sha256(
                 json.dumps(unsigned, sort_keys=True, ensure_ascii=False).encode("utf-8")
             ).hexdigest()
@@ -544,14 +566,22 @@ class Repository:
         if evidence_id not in self.evidence:
             raise KeyError(f"Unknown evidence ID: {evidence_id}")
 
-        known_collection_events = {
-            event["event_id"]
-            for events in self.collection_events.values()
-            for event in events
-        }
-        if collection_event_id not in known_collection_events:
+        matching_collection_event = next(
+            (
+                (record_id, event)
+                for record_id, events in self.collection_events.items()
+                for event in events
+                if event["event_id"] == collection_event_id
+            ),
+            None,
+        )
+        if matching_collection_event is None:
             raise KeyError(
                 f"Unknown collection event ID: {collection_event_id}"
+            )
+        if matching_collection_event[0] != query_id:
+            raise ValueError(
+                f"Collection event {collection_event_id} is not associated with query {query_id}"
             )
 
         existing_count = len(self.evidence_links)
@@ -716,7 +746,29 @@ class Repository:
         raise KeyError(f"Unknown record ID: {record_id}")
 
     def retire_record(self, record_id: str, reason: str) -> dict[str, Any]:
-        known_ids = set(self.evidence) | set(self.findings) | set(self.unknowns) | set(self.annotations)
+        known_ids = (
+            set(self.evidence)
+            | set(self.findings)
+            | set(self.unknowns)
+            | set(self.manifests)
+            | set(self.search_queries)
+            | set(self.evidence_links)
+        )
+        known_ids.update(
+            annotation["annotation_id"]
+            for annotations in self.annotations.values()
+            for annotation in annotations
+        )
+        known_ids.update(
+            verification["verification_id"]
+            for verifications in self.verifications.values()
+            for verification in verifications
+        )
+        known_ids.update(
+            collection_event["event_id"]
+            for collection_events in self.collection_events.values()
+            for collection_event in collection_events
+        )
         if record_id not in known_ids:
             raise KeyError(f"Unknown record ID: {record_id}")
         payload = {

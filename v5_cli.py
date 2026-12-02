@@ -3,8 +3,17 @@
 from __future__ import annotations
 
 import argparse
+import json
 
 from config.settings import settings
+from orchestration import (
+    CollectionOrchestrator,
+    MockPageFetcher,
+    MockSearchProvider,
+    ProviderRegistry,
+    mock_analysis,
+)
+from preflight import check_lm_studio
 from reporting.report import evidence_report
 from repository.api import Repository
 from validation.evidence_validation import EvidenceValidation
@@ -17,10 +26,46 @@ def main() -> int:
     parser.add_argument("--verify-all", action="store_true")
     parser.add_argument("--timeline", action="store_true")
     parser.add_argument("--network", action="store_true")
+    parser.add_argument("--preflight", action="store_true")
+    parser.add_argument("command", nargs="?", choices=["investigate"])
+    parser.add_argument("target", nargs="?")
+    parser.add_argument("--provider", default="mock")
+    parser.add_argument("--limit", type=int, default=20)
     args = parser.parse_args()
+
+    if args.preflight:
+        check_lm_studio()
+        print("LM Studio preflight: READY")
 
     repository = Repository(args.storage)
     validator = EvidenceValidation(repository)
+
+    if args.command == "investigate":
+        if not args.target:
+            parser.error("investigate requires a target")
+        providers = ProviderRegistry()
+        providers.register("mock", MockSearchProvider())
+        try:
+            provider = providers.get(args.provider)
+        except LookupError as exc:
+            parser.error(str(exc))
+
+        orchestrator = CollectionOrchestrator(
+            repository,
+            provider,
+            provider_name=args.provider,
+            fetcher=MockPageFetcher(repository),
+            analyzer=mock_analysis,
+        )
+        job = orchestrator.run(args.target, limit=args.limit)
+        print(
+            json.dumps(
+                {"job": job.to_dict(), "report": job.report},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
 
     if args.verify_all:
         evidence_results = [

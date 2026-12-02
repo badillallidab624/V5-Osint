@@ -27,6 +27,14 @@ def build_network(repository: Repository) -> dict:
                 }
             )
 
+    for unknown_id, unknown in repository.unknowns.items():
+        nodes[unknown_id] = {
+            "id": unknown_id,
+            "type": "Unknown",
+            "question": unknown["question"],
+            "status": unknown["status"],
+        }
+
     for relationship in repository.relationships:
         edges.append(
             {
